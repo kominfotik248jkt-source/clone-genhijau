@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'kominfotik248jkt@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validation Blueprint: Product
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'shortDesc', 'description',
+          'wasteOrigin', 'craftTeam', 'dimensions',
+          'stampBadge', 'featured', 'soldCount', 'variants',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'category', 'shortDesc', 'description',
+          'wasteOrigin', 'craftTeam', 'dimensions',
+          'image', 'svgIllustration',
+          'stampBadge', 'featured', 'soldCount', 'variants',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        isValidString(data.name, 1, 120) &&
+        data.category in [
+          'Kompos & Eco-Enzyme',
+          'Kerajinan Plastik',
+          'Kertas & Alat Tulis',
+          'Tas & Tekstil'
+        ] &&
+        isValidString(data.shortDesc, 1, 160) &&
+        isValidString(data.description, 1, 1200) &&
+        isValidString(data.wasteOrigin, 1, 180) &&
+        isValidString(data.craftTeam, 1, 120) &&
+        isValidString(data.dimensions, 1, 120) &&
+        (!('image' in data) || isValidString(data.image, 0, 500)) &&
+        (!('svgIllustration' in data) || isValidString(data.svgIllustration, 0, 60)) &&
+        isValidString(data.stampBadge, 1, 30) &&
+        data.featured is bool &&
+        data.soldCount is number && data.soldCount >= 0 && data.soldCount <= 1000000 &&
+        data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 6 &&
+        data.variants[0] is map &&
+        data.updatedAt == request.time &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    // Validation Blueprint: SiteContent
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'topTagline', 'brandPrefix', 'brandAccent', 'schoolName',
+          'heroKicker', 'heroTitle', 'heroQuote', 'heroImage',
+          'heroBadgeLine1', 'heroBadgeLine2',
+          'catalogHeadingPrefix', 'catalogHeadingAccent', 'catalogSubtitle',
+          'sloganLine1', 'sloganLine2',
+          'aboutTitle', 'aboutDescription',
+          'schoolAddress', 'serviceHours', 'whatsappNumber',
+          'programSteps', 'galleryItems',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'topTagline', 'brandPrefix', 'brandAccent', 'schoolName',
+          'heroKicker', 'heroTitle', 'heroQuote', 'heroImage',
+          'heroBadgeLine1', 'heroBadgeLine2',
+          'catalogHeadingPrefix', 'catalogHeadingAccent', 'catalogSubtitle',
+          'sloganLine1', 'sloganLine2',
+          'aboutTitle', 'aboutDescription',
+          'schoolAddress', 'serviceHours', 'whatsappNumber',
+          'programSteps', 'galleryItems',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        isValidString(data.topTagline, 1, 120) &&
+        isValidString(data.brandPrefix, 1, 30) &&
+        isValidString(data.brandAccent, 1, 30) &&
+        isValidString(data.schoolName, 1, 80) &&
+        isValidString(data.heroKicker, 1, 100) &&
+        isValidString(data.heroTitle, 1, 80) &&
+        isValidString(data.heroQuote, 1, 220) &&
+        isValidString(data.heroImage, 1, 500) &&
+        isValidString(data.heroBadgeLine1, 1, 60) &&
+        isValidString(data.heroBadgeLine2, 1, 60) &&
+        isValidString(data.catalogHeadingPrefix, 1, 40) &&
+        isValidString(data.catalogHeadingAccent, 1, 40) &&
+        isValidString(data.catalogSubtitle, 1, 200) &&
+        isValidString(data.sloganLine1, 1, 80) &&
+        isValidString(data.sloganLine2, 1, 80) &&
+        isValidString(data.aboutTitle, 1, 120) &&
+        isValidString(data.aboutDescription, 1, 600) &&
+        isValidString(data.schoolAddress, 1, 240) &&
+        isValidString(data.serviceHours, 1, 160) &&
+        isValidString(data.whatsappNumber, 6, 30) &&
+        data.programSteps is list && data.programSteps.size() >= 1 && data.programSteps.size() <= 6 &&
+        data.programSteps[0] is map &&
+        data.galleryItems is list && data.galleryItems.size() >= 1 && data.galleryItems.size() <= 8 &&
+        data.galleryItems[0] is map &&
+        data.updatedAt == request.time &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    // Validation Blueprint: WasteStatsPeriod
+    function isValidWasteStats(data) {
+      return data.keys().hasAll([
+          'label', 'timeframe', 'totalKg', 'organikKg', 'plastikKg',
+          'kertasTekstilKg', 'co2ReducedKg', 'activeClasses',
+          'monthly', 'streams', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'label', 'timeframe', 'totalKg', 'organikKg', 'plastikKg',
+          'kertasTekstilKg', 'co2ReducedKg', 'activeClasses',
+          'monthly', 'streams', 'updatedAt', 'updatedBy'
+        ]) &&
+        isValidString(data.label, 1, 80) &&
+        isValidString(data.timeframe, 1, 120) &&
+        data.totalKg is number && data.totalKg >= 0 && data.totalKg <= 10000000 &&
+        data.organikKg is number && data.organikKg >= 0 && data.organikKg <= 10000000 &&
+        data.plastikKg is number && data.plastikKg >= 0 && data.plastikKg <= 10000000 &&
+        data.kertasTekstilKg is number && data.kertasTekstilKg >= 0 && data.kertasTekstilKg <= 10000000 &&
+        data.co2ReducedKg is number && data.co2ReducedKg >= 0 && data.co2ReducedKg <= 10000000 &&
+        data.activeClasses is number && data.activeClasses >= 1 && data.activeClasses <= 200 &&
+        data.monthly is list && data.monthly.size() >= 1 && data.monthly.size() <= 12 &&
+        data.monthly[0] is map &&
+        data.streams is list && data.streams.size() >= 1 && data.streams.size() <= 6 &&
+        data.streams[0] is map &&
+        data.updatedAt == request.time &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    // Validation Blueprint: AdminUser
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'addedAt', 'addedBy']) &&
+        data.keys().hasOnly(['email', 'name', 'addedAt', 'addedBy']) &&
+        isValidString(data.email, 3, 160) &&
+        isValidString(data.name, 1, 100) &&
+        data.addedAt is timestamp &&
+        data.addedBy == request.auth.uid;
+    }
+
+    // Startup Connectivity Check Path
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Publicly readable catalog products; Admin-only mutations
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(productId) && isValidProduct(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(productId) && isValidProduct(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'shortDesc', 'description',
+          'wasteOrigin', 'craftTeam', 'dimensions',
+          'image', 'svgIllustration',
+          'stampBadge', 'featured', 'soldCount', 'variants',
+          'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(productId) && isAdmin();
+    }
+
+    // Publicly readable site content; Admin-only mutations
+    match /siteContent/{contentId} {
+      allow get: if isValidId(contentId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(contentId) && isValidSiteContent(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(contentId) && isValidSiteContent(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'topTagline', 'brandPrefix', 'brandAccent', 'schoolName',
+          'heroKicker', 'heroTitle', 'heroQuote', 'heroImage',
+          'heroBadgeLine1', 'heroBadgeLine2',
+          'catalogHeadingPrefix', 'catalogHeadingAccent', 'catalogSubtitle',
+          'sloganLine1', 'sloganLine2',
+          'aboutTitle', 'aboutDescription',
+          'schoolAddress', 'serviceHours', 'whatsappNumber',
+          'programSteps', 'galleryItems',
+          'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(contentId) && isAdmin();
+    }
+
+    // Publicly readable waste processing statistics; Admin-only mutations
+    match /wasteStats/{periodId} {
+      allow get: if isValidId(periodId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(periodId) && isValidWasteStats(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(periodId) && isValidWasteStats(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'timeframe', 'totalKg', 'organikKg', 'plastikKg',
+          'kertasTekstilKg', 'co2ReducedKg', 'activeClasses',
+          'monthly', 'streams', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(periodId) && isAdmin();
+    }
+
+    // Admin Role Registry (PII-isolated: never publicly readable)
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) &&
+        (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(adminUid) && isValidAdminUser(incoming()) &&
+        incoming().addedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(adminUid) && isValidAdminUser(incoming()) &&
+        incoming().addedAt == existing().addedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'name', 'addedBy']) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(adminUid) && adminUid != request.auth.uid && isAdmin();
+    }
+  }
+}

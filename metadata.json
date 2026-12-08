@@ -1,0 +1,6 @@
+{
+  "name": "Gen Hijau 248 — Katalog Pilah Olah Sampah SMPN 248 Jakarta",
+  "description": "Website katalog produk daur ulang dan statistik pengolahan sampah program Gen Hijau Adiwiyata SMP Negeri 248 Jakarta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

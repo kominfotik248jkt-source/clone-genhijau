@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Upcycled eco-friendly product crafted by students of SMP Negeri 248 Jakarta.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the product"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Kompos & Eco-Enzyme",
+            "Kerajinan Plastik",
+            "Kertas & Alat Tulis",
+            "Tas & Tekstil"
+          ],
+          "description": "Product category"
+        },
+        "shortDesc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Short summary shown on catalog cards"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Detailed product description"
+        },
+        "wasteOrigin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Waste material origin used to craft the product"
+        },
+        "craftTeam": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student group or extracurricular team responsible"
+        },
+        "dimensions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Physical dimensions or packaging details"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional image URL or local asset path"
+        },
+        "svgIllustration": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional fallback SVG illustration key"
+        },
+        "stampBadge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Short corner stamp label shown on product card"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether product appears on the default 5-card storefront shelf"
+        },
+        "soldCount": {
+          "type": "number",
+          "description": "Total units sold"
+        },
+        "variants": {
+          "type": "array",
+          "description": "Bounded list of up to 6 product variants with label, price, and stock"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who last modified this product"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "shortDesc",
+        "description",
+        "wasteOrigin",
+        "craftTeam",
+        "dimensions",
+        "stampBadge",
+        "featured",
+        "soldCount",
+        "variants",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable storefront text, hero copy, program steps, gallery items, and school contact metadata.",
+      "type": "object",
+      "properties": {
+        "topTagline": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "brandPrefix": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "brandAccent": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "schoolName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "heroKicker": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "heroQuote": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "heroImage": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "heroBadgeLine1": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "heroBadgeLine2": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "catalogHeadingPrefix": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "catalogHeadingAccent": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "catalogSubtitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sloganLine1": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sloganLine2": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "aboutTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "aboutDescription": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "schoolAddress": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "serviceHours": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "whatsappNumber": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "programSteps": { "type": "array" },
+        "galleryItems": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "topTagline",
+        "brandPrefix",
+        "brandAccent",
+        "schoolName",
+        "heroKicker",
+        "heroTitle",
+        "heroQuote",
+        "heroImage",
+        "heroBadgeLine1",
+        "heroBadgeLine2",
+        "catalogHeadingPrefix",
+        "catalogHeadingAccent",
+        "catalogSubtitle",
+        "sloganLine1",
+        "sloganLine2",
+        "aboutTitle",
+        "aboutDescription",
+        "schoolAddress",
+        "serviceHours",
+        "whatsappNumber",
+        "programSteps",
+        "galleryItems",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "WasteStatsPeriod": {
+      "title": "WasteStatsPeriod",
+      "description": "Processed waste volume statistics and conversion output for a specific academic timeframe.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "timeframe": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "totalKg": { "type": "number" },
+        "organikKg": { "type": "number" },
+        "plastikKg": { "type": "number" },
+        "kertasTekstilKg": { "type": "number" },
+        "co2ReducedKg": { "type": "number" },
+        "activeClasses": { "type": "number" },
+        "monthly": { "type": "array" },
+        "streams": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "label",
+        "timeframe",
+        "totalKg",
+        "organikKg",
+        "plastikKg",
+        "kertasTekstilKg",
+        "co2ReducedKg",
+        "activeClasses",
+        "monthly",
+        "streams",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized school administrator UID record for RBAC.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["email", "name", "addedAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable eco-product catalog editable exclusively by verified admins."
+    },
+    "/siteContent/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable website copy and sections editable exclusively by verified admins."
+    },
+    "/wasteStats/{periodId}": {
+      "schema": { "$ref": "#/entities/WasteStatsPeriod" },
+      "description": "Publicly readable waste processing statistics editable exclusively by verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role documents managed by bootstrapped or existing verified admins."
+    }
+  }
+}
